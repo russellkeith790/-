@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>印度尼西亚加美兰乐器展馆 · Gamelan of Indonesia</title>
+<style>
+:root{
+  --bg:#0d0b09;
+  --panel:#171310;
+  --gold:#c9a45c;
+  --gold-dim:#8a6f3d;
+  --ink:#e9e0cf;
+  --muted:#9b8f7c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Serif SC","Songti SC","STSong","Source Han Serif SC",Georgia,"Times New Roman",serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.page{min-height:100vh;display:flex;flex-direction:column}
+.hidden{display:none !important}
+
+/* ================= 首页 ================= */
+#home{
+  padding:56px 32px 0;align-items:center;justify-content:center;position:relative;overflow:hidden;
+}
+#home::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 62% 42% at 50% 0%, rgba(201,164,92,.10), transparent 70%),
+    radial-gradient(ellipse 46% 34% at 82% 100%, rgba(201,164,92,.05), transparent 72%);
+}
+header{text-align:center;position:relative;z-index:1;margin-bottom:54px}
+h1{
+  font-size:clamp(26px,3.3vw,44px);font-weight:400;letter-spacing:.16em;color:var(--ink);
+  text-shadow:0 0 32px rgba(201,164,92,.16);
+}
+h1::after{
+  content:"";display:block;width:58px;height:1px;margin:22px auto 16px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.sub{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);opacity:.88}
+
+#stage-grid{
+  position:relative;z-index:1;width:min(1080px,100%);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:22px;
+}
+.card{
+  position:relative;border:1px solid rgba(201,164,92,.22);border-radius:2px;
+  background:linear-gradient(180deg,rgba(201,164,92,.05),rgba(201,164,92,.012));
+  padding:26px 22px 22px;min-height:248px;display:flex;flex-direction:column;
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.card .no{font-size:11px;letter-spacing:.3em;color:var(--gold);opacity:.78}
+.card .en{font-size:22px;font-weight:400;margin-top:10px;letter-spacing:.04em}
+.card .cn{font-size:14px;color:var(--muted);margin-top:5px;letter-spacing:.18em}
+.card .spacer{flex:1}
+.card .action{font-size:12px;letter-spacing:.2em;color:var(--gold);opacity:.85;margin-top:18px}
+.card.live{cursor:pointer}
+.card.live:hover{
+  transform:translateY(-4px);border-color:rgba(201,164,92,.55);
+  box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.12) inset;
+}
+.card.dead{opacity:.4;cursor:default;border-style:dashed}
+.card .tag{
+  position:absolute;top:14px;right:14px;font-size:10px;letter-spacing:.18em;color:var(--muted);
+  border:1px solid rgba(155,143,124,.35);padding:3px 8px;border-radius:999px;
+}
+footer.home-foot{
+  position:relative;z-index:1;margin-top:auto;padding:42px 0 30px;font-size:11px;letter-spacing:.22em;
+  color:var(--muted);text-align:center;
+}
+
+/* ================= 3D 展厅 ================= */
+#viewer{position:fixed;inset:0;background:var(--bg)}
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.viewer-top{
+  position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:16px;
+  padding:22px 28px;background:linear-gradient(180deg,rgba(13,11,9,.92),rgba(13,11,9,0));
+}
+.btn{
+  font:inherit;font-size:12px;letter-spacing:.18em;color:var(--gold);background:transparent;
+  border:1px solid rgba(201,164,92,.35);border-radius:2px;padding:9px 16px;cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,color .2s ease;
+}
+.btn:hover{background:rgba(201,164,92,.10);border-color:rgba(201,164,92,.7);color:#f0dca8}
+#viewer-title{font-size:13px;letter-spacing:.26em;color:var(--muted)}
+.hint{
+  position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;
+  font-size:11px;letter-spacing:.24em;color:var(--muted);white-space:nowrap;
+  opacity:.72;pointer-events:none;
+}
+#loading{
+  position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;
+  background:rgba(13,11,9,.92);font-size:12px;letter-spacing:.3em;color:var(--gold);
+}
+#loading::after{
+  content:"";width:26px;height:26px;margin-left:14px;border:1px solid rgba(201,164,92,.25);
+  border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 信息面板 */
+#info{
+  position:absolute;z-index:6;right:34px;bottom:34px;width:min(430px,calc(100vw - 68px));
+  background:linear-gradient(180deg,rgba(24,20,15,.97),rgba(17,14,11,.99));
+  border:1px solid rgba(201,164,92,.35);border-radius:2px;padding:28px 28px 24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.55);
+  animation:rise .35s ease both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+#info h2{font-size:21px;font-weight:400;letter-spacing:.1em;color:#f0e6d2}
+#info h2 small{display:block;font-size:12px;letter-spacing:.3em;color:var(--gold);margin-top:7px;text-transform:uppercase}
+#info p{font-size:13.5px;line-height:1.95;color:#c9bda9;margin-top:18px}
+#info .actions{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+#btn-close{
+  position:absolute;top:14px;right:14px;width:30px;height:30px;border:1px solid rgba(201,164,92,.25);
+  background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;border-radius:2px;
+}
+#btn-close:hover{color:#f0dca8;border-color:rgba(201,164,92,.6)}
+
+@media (max-width:900px){
+  #stage-grid{grid-template-columns:repeat(2,1fr);gap:16px}
+  #home{padding:44px 18px 30px}
+  #info{right:16px;bottom:16px;padding:24px 20px 20px}
+}
+@media (max-width:560px){
+  #stage-grid{grid-template-columns:1fr}
+  .card{min-height:170px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 首页 ================= -->
+<div id="home" class="page">
+  <header>
+    <h1>印度尼西亚加美兰乐器展馆</h1>
+    <p class="sub">Gamelan of Indonesia</p>
+  </header>
+  <main id="stage-grid"><!-- 卡片由 JS 生成 --></main>
+  <footer class="home-foot">简约线上乐器展厅 · 拖拽旋转 · 滚轮缩放 · 点击模型查看介绍</footer>
+</div>
+
+<!-- ================= 3D 展厅 ================= -->
+<div id="viewer" class="page hidden">
+  <canvas id="canvas"></canvas>
+  <div class="viewer-top">
+    <button class="btn" id="btn-home">← 返回展馆</button>
+    <span id="viewer-title"></span>
+  </div>
+  <div class="hint">拖拽旋转 · 滚轮缩放 · 点击模型查看介绍</div>
+
+  <div id="info" class="hidden">
+    <button id="btn-close" aria-label="关闭">×</button>
+    <h2 id="info-title"></h2>
+    <p id="info-text"></p>
+    <div class="actions">
+      <button class="btn" id="btn-back">返回展馆</button>
+    </div>
+  </div>
+
+  <div id="loading" class="hidden">加载模型</div>
+</div>
+
+<!-- ============ 依赖库（本地文件，双击打开即可运行） ============ -->
+<script src="libs/three.min.js"></script>
+<script src="libs/GLTFLoader.js"></script>
+<script src="libs/OrbitControls.js"></script>
+
+<!-- ============ 模型数据（由你的 FBX 导出的 GLB，base64 内嵌） ============ -->
+<!-- 更换模型：重新导出 GLB → 运行 make_data.ps1 重新生成下面两个 js；或改用 loader.load('models/xxx.glb') -->
+<script src="kendang_data.js"></script>
+<script src="gong_data.js"></script>
+
+<script>
+/* =====================================================================
+   加美兰乐器展馆 · 单页应用
+   ---------------------------------------------------------------------
+   目录结构：
+     index.html             本文件
+     libs/three.min.js      Three.js r147（本地，双击可用）
+     libs/GLTFLoader.js     glTF / GLB 加载器
+     libs/OrbitControls.js  鼠标拖拽旋转 / 滚轮缩放
+     kendang_data.js        肯当鼓模型（kendang.glb 的 base64 数据）
+     gong_data.js           大吊锣模型（gong.glb 的 base64 数据）
+     models/*.glb           原始 GLB 文件（留档，可删）
+
+   ★ 新增展厅 / 更换模型：见下方 STAGES 数组注释
+   ===================================================================== */
+
+// ======================= 展厅配置 =======================
+// ★ 新增展厅：在 STAGES 里加一项，卡片会自动生成。
+//   live:true  → 已上线，需提供 dataVar（base64 数据文件的全局变量名）
+//   live:false → 占位卡（灰显、不可点击）
+// ★ 更换模型：重新导出 GLB → 生成新的 *_data.js → 把 dataVar 指向它
+const STAGES = [
+  {
+    id: 'kendang', hash: 'kendang',
+    no: '展厅 一', en: 'Kendang', cn: '肯当鼓',
+    live: true, dataVar: 'KENDANG_GLB_B64',
+    desc: '肯当鼓是印尼加美兰合奏里的指挥鼓，属于加美兰的核心节奏乐器。鼓身由木材掏空制成，两端鼓皮大小不一，大端为低音，小端为高音。乐手通过敲击两端鼓皮，控制整首乐曲的速度、句划分与段落起止，整套加美兰合奏的节奏呼吸都由它主导。它常出现在皮影戏、祭祀仪式与传统庆典中。'
+  },
+  {
+    id: 'gong', hash: 'gong',
+    no: '展厅 二', en: 'Gong Agung', cn: '大吊锣',
+    live: true, dataVar: 'GONG_GLB_B64',
+    desc: 'Gong Agung 大吊锣是加美兰合奏中最低音的标志性乐器，青铜锻造，浅碗状锣体，中心凸起的锣脐是主要敲击位置。它多用于乐句结尾，收束段落，形成加美兰标志性的循环音乐结构。厚重绵长的锣声负责定义乐曲的结构停顿，是整套加美兰的骨架声部，悬挂在雕花木架上演奏。'
+  },
+  // ---- 以下 4 个为占位展厅：上线时把 live 改为 true，补上 dataVar 与 desc ----
+  { no: '展厅 三', en: 'Saron', cn: '萨隆', live: false, desc: '' },
+  { no: '展厅 四', en: 'Bonang', cn: '博南', live: false, desc: '' },
+  { no: '展厅 五', en: 'Suling', cn: '苏灵', live: false, desc: '' },
+  { no: '展厅 六', en: 'Rebab', cn: '列巴布', live: false, desc: '' }
+];
+
+// ======================= 首页卡片渲染 =======================
+const grid = document.getElementById('stage-grid');
+STAGES.forEach((stage) => {
+  const card = document.createElement('article');
+  card.className = 'card ' + (stage.live ? 'live' : 'dead');
+  card.innerHTML = `
+    <span class="no">${stage.no}</span>
+    ${stage.live ? '' : '<span class="tag">敬请期待</span>'}
+    <div class="en">${stage.en}</div>
+    <div class="cn">${stage.cn}</div>
+    <div class="spacer"></div>
+    <div class="action">${stage.live ? '进入展厅 →' : '敬请期待'}</div>
+  `;
+  if (stage.live) card.addEventListener('click', () => enterStage(stage));
+  grid.appendChild(card);
+});
+
+// ======================= Three.js 场景 =======================
+let renderer, scene, camera, controls, currentModel = null;
+let raycaster, pointerDown = null;
+const modelCache = {};
+
+const canvas = document.getElementById('canvas');
+const viewerEl = document.getElementById('viewer');
+const loadingEl = document.getElementById('loading');
+const infoEl = document.getElementById('info');
+const homeEl = document.getElementById('home');
+
+function initThree() {
+  if (renderer) return;
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d0b09);
+  scene.fog = new THREE.Fog(0x0d0b09, 6.5, 13);
+
+  camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+
+  // 地台
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(3.0, 72),
+    new THREE.MeshStandardMaterial({ color: 0x080706, roughness: 1, metalness: 0 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // 灯光
+  scene.add(new THREE.HemisphereLight(0xffe9c9, 0x120e0a, 0.55));
+  const key = new THREE.DirectionalLight(0xffdfae, 2.1);
+  key.position.set(3.2, 4.6, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3; key.shadow.camera.right = 3;
+  key.shadow.camera.top = 4; key.shadow.camera.bottom = -1;
+  key.shadow.bias = -0.0008;
+  scene.add(key);
+
+  const rim = new THREE.DirectionalLight(0x9ab6ff, 0.45);
+  rim.position.set(-3.2, 2.6, -3.4);
+  scene.add(rim);
+
+  const warm = new THREE.PointLight(0xffc978, 0.55, 8);
+  warm.position.set(0, 1.8, 1.2);
+  scene.add(warm);
+
+  controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.075;
+  controls.enablePan = false;
+  controls.minDistance = 1.8;
+  controls.maxDistance = 6.5;
+  controls.minPolarAngle = Math.PI * 0.16;
+  controls.maxPolarAngle = Math.PI * 0.52;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 0.55;
+
+  raycaster = new THREE.Raycaster();
+
+  // 点击模型（拖动不算点击）
+  canvas.addEventListener('pointerdown', (e) => {
+    pointerDown = { x: e.clientX, y: e.clientY, t: Date.now() };
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!pointerDown || !currentModel) return;
+    const moved = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
+    const dt = Date.now() - pointerDown.t;
+    pointerDown = null;
+    if (moved > 6 || dt > 600) return;
+    const rect = canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObject(currentModel, true);
+    if (hits.length) openInfo(currentStage);
+  });
+
+  window.addEventListener('resize', onResize);
+  onResize();
+  animate();
+}
+
+function onResize() {
+  if (!renderer) return;
+  const w = canvas.clientWidth || window.innerWidth;
+  const h = canvas.clientHeight || window.innerHeight;
+  if (w < 1 || h < 1) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (!renderer || viewerEl.classList.contains('hidden')) return;
+  controls.autoRotate = infoEl.classList.contains('hidden');
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// ======================= 模型加载 =======================
+function base64ToArrayBuffer(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function loadStageModel(stage) {
+  if (modelCache[stage.id]) return Promise.resolve(modelCache[stage.id]);
+  const b64 = window[stage.dataVar];
+  if (!b64) return Promise.reject(new Error('缺少模型数据：' + stage.dataVar));
+
+  return new Promise((resolve, reject) => {
+    const loader = new THREE.GLTFLoader();
+    loader.parse(base64ToArrayBuffer(b64), '', (gltf) => {
+      const root = gltf.scene;
+      root.traverse((o) => {
+        if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+      });
+      // 归一化：最大边缩到 2.0，居中，底部落地
+      const box = new THREE.Box3().setFromObject(root);
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      root.scale.setScalar(2.0 / maxDim);
+      const box2 = new THREE.Box3().setFromObject(root);
+      const c2 = box2.getCenter(new THREE.Vector3());
+      root.position.x -= c2.x;
+      root.position.z -= c2.z;
+      root.position.y -= box2.min.y;
+
+      modelCache[stage.id] = root;
+      resolve(root);
+    }, reject);
+  });
+}
+
+// ======================= 视图切换 =======================
+let currentStage = null;
+
+function enterStage(stage) {
+  currentStage = stage;
+  initThree();
+  homeEl.classList.add('hidden');
+  viewerEl.classList.remove('hidden');
+  infoEl.classList.add('hidden');
+  controls.enabled = true;
+  document.getElementById('viewer-title').textContent =
+    stage.no + ' · ' + stage.en + ' ' + stage.cn;
+  loadingEl.classList.remove('hidden');
+  loadingEl.textContent = '加载模型';
+
+  if (currentModel) { scene.remove(currentModel); currentModel = null; }
+
+  loadStageModel(stage).then((root) => {
+    currentModel = root;
+    scene.add(root);
+    camera.position.set(2.15, 1.5, 2.35);
+    controls.target.set(0, 0.92, 0);
+    controls.update();
+    loadingEl.classList.add('hidden');
+    onResize();
+  }).catch((err) => {
+    loadingEl.textContent = '模型加载失败：' + err.message;
+  });
+}
+
+function showHome() {
+  homeEl.classList.remove('hidden');
+  viewerEl.classList.add('hidden');
+  infoEl.classList.add('hidden');
+  if (currentModel) { scene.remove(currentModel); currentModel = null; }
+  if (controls) controls.enabled = false;
+}
+
+function openInfo(stage) {
+  document.getElementById('info-title').innerHTML =
+    stage.cn + '<small>' + stage.en + '</small>';
+  document.getElementById('info-text').textContent = stage.desc;
+  infoEl.classList.remove('hidden');
+}
+
+function closeInfo() { infoEl.classList.add('hidden'); }
+
+document.getElementById('btn-home').addEventListener('click', showHome);
+document.getElementById('btn-back').addEventListener('click', showHome);
+document.getElementById('btn-close').addEventListener('click', closeInfo);
+
+// ======================= URL 直达（方便分享 / 测试） =======================
+// 支持 index.html#kendang、index.html#gong 直接进入某个展厅
+(function () {
+  const h = location.hash.replace('#', '');
+  const stage = STAGES.find((s) => s.hash === h);
+  if (stage && stage.live) enterStage(stage);
+})();
+</script>
+</body>
+</html>
